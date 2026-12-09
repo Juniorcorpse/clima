@@ -23,73 +23,8 @@ const apparentTemperatureValue = document.querySelector<HTMLElement>(
 )
 const precipitationValue = document.querySelector<HTMLElement>('#precipitation')
 const windValue = document.querySelector<HTMLElement>('#wind')
-const githubAvatar =
-  document.querySelector<HTMLImageElement>('#github-avatar')
-const githubProfile =
-  document.querySelector<HTMLAnchorElement>('#github-profile')
-const githubName =
-  document.querySelector<HTMLElement>('#github-name')
-const githubProject =
-  document.querySelector<HTMLAnchorElement>('#github-project')
 
 type WeatherState = 'empty' | 'loading' | 'result'
-
-type GitHubUser = {
-  login: string
-  name: string | null
-  avatar_url: string
-  html_url: string
-}
-
-type GitHubRepository = {
-  name: string
-  full_name: string
-  html_url: string
-}
-
-async function loadGitHubHeader(): Promise<void> {
-  try {
-    const [userResponse, repositoriesResponse] = await Promise.all([
-      fetch('https://api.github.com/users/Juniorcorpse'),
-      fetch(
-        'https://api.github.com/search/repositories?q=clima+user%3AJuniorcorpse',
-      ),
-    ])
-
-    if (userResponse.ok) {
-      const user = (await userResponse.json()) as GitHubUser
-
-      if (githubAvatar) {
-        githubAvatar.src = user.avatar_url
-        githubAvatar.alt = `Foto de ${user.name ?? user.login}`
-        githubAvatar.hidden = false
-      }
-      if (githubName) {
-        githubName.textContent = user.name ?? user.login
-      }
-      if (githubProfile) {
-        githubProfile.href = user.html_url
-      }
-    }
-
-    if (repositoriesResponse.ok) {
-      const repositories = (await repositoriesResponse.json()) as {
-        items: GitHubRepository[]
-      }
-      const project = repositories.items.find(
-        (repository) =>
-          repository.full_name.toLowerCase() === 'juniorcorpse/clima',
-      ) ?? repositories.items[0]
-
-      if (project && githubProject) {
-        githubProject.href = project.html_url
-        githubProject.textContent = `Projeto ${project.name}`
-      }
-    }
-  } catch {
-    // Links e texto padrão do header permanecem disponíveis em caso de falha.
-  }
-}
 
 const setWeatherState = (state: WeatherState): void => {
   if (!appRoot) {
@@ -190,5 +125,3 @@ searchForm?.addEventListener('submit', async (event) => {
   renderWeather(weather)
   setWeatherState('result')
 })
-
-void loadGitHubHeader()
