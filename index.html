@@ -9,7 +9,29 @@
   <body>
     <div id="app">
       <main class="app" data-state="empty">
-        <h1 class="app__title">Clima</h1>
+        <header class="app__header">
+          <h1 class="app__title">Clima</h1>
+
+          <div class="github-tab" aria-label="Informações do projeto no GitHub">
+            <img
+              class="github-tab__avatar"
+              id="github-avatar"
+              src=""
+              alt=""
+              width="52"
+              height="52"
+              hidden
+            >
+            <nav class="github-tab__links" aria-label="Links do GitHub">
+              <a id="github-profile" href="https://github.com/Juniorcorpse" target="_blank" rel="noopener noreferrer">
+                <span id="github-name">JrSouza</span>
+              </a>
+              <a id="github-project" href="https://github.com/Juniorcorpse/clima" target="_blank" rel="noopener noreferrer">
+                Ver projeto
+              </a>
+            </nav>
+          </div>
+        </header>
 
         <form class="search" id="search-form" role="search">
           <label class="sr-only" for="city-input">Nome da cidade</label>
@@ -46,7 +68,7 @@
               <p class="location" id="location">--</p>
               <time class="weather-date" id="weather-date">--</time>
               <div class="day-period">
-                <img class="day-period__icon" id="day-period-icon" src="/favicon.svg" alt="" hidden>
+                <img class="day-period__icon" id="day-period-icon" alt="" hidden>
                 <span id="day-period">--</span>
               </div>
               <p class="weather-condition" id="weather-condition">--</p>

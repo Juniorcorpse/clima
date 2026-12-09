@@ -52,6 +52,56 @@ body {
   color: var(--text-blue-light);
 }
 
+.app__header {
+  width: min(960px, 100%);
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px;
+}
+
+.github-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.github-tab__avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--card-blue);
+}
+
+.github-tab__links {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.github-tab__links a {
+  color: var(--text-blue-light);
+  font-size: 0.82rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.github-tab__links a:first-child {
+  font-weight: 750;
+}
+
+.github-tab__links a:hover,
+.github-tab__links a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
