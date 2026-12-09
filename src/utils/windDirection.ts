@@ -15,10 +15,14 @@ export type CardinalDirection = (typeof CARDINALS)[number]
  * - SO: [202.5, 247.5)
  * - O:  [247.5, 292.5)
  * - NO: [292.5, 337.5)
+ * 
+ *  1 - Garante um valor entre 0 e 360 (mesmo com negativo ou > 360).
+    Ex.: -10 → 350, 722 → 2.
+    2 - normaliza → soma 22.5 → divide por 45 → pega o inteiro → usa como índice no array de cardinais.
  */
 export function getWindCardinal(degrees: number): CardinalDirection {
-  const normalized = ((degrees % 360) + 360) % 360
-  const index = Math.floor((normalized + 22.5) / 45) % 8
+  const normalized = ((degrees % 360) + 360) % 360// 1
+  const index = Math.floor((normalized + 22.5) / 45) % 8 //2
   return CARDINALS[index]
 }
 
