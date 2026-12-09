@@ -1,5 +1,6 @@
 {
   "name": "clima",
+  "description": "Descubra o clima da sua cidade",
   "private": true,
   "version": "0.0.0",
   "type": "module",
