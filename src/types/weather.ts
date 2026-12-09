@@ -1,5 +1,5 @@
 /** Resultado de geocoding usado pelo serviço e pela UI (§3.3). */
-export interface GeocodingResult {
+export type GeocodingResult = {
   name: string
   latitude: number
   longitude: number
@@ -8,7 +8,7 @@ export interface GeocodingResult {
 }
 
 /** Resposta bruta do endpoint de geocoding. */
-export interface GeocodingResponse {
+export type GeocodingResponse = {
   results?: GeocodingResult[]
 }
 
@@ -16,7 +16,7 @@ export interface GeocodingResponse {
  * Campos de `current` do forecast (§3.3).
  * Inclui os obrigatórios mais `weather_code` e `precipitation` usados na UI/API.
  */
-export interface CurrentWeather {
+export type CurrentWeather = {
   temperature_2m: number
   relative_humidity_2m: number
   apparent_temperature: number
@@ -29,7 +29,7 @@ export interface CurrentWeather {
 }
 
 /** Unidades correspondentes em `current_units`. */
-export interface CurrentWeatherUnits {
+export type CurrentWeatherUnits = {
   temperature_2m: string
   relative_humidity_2m: string
   apparent_temperature: string
@@ -42,13 +42,13 @@ export interface CurrentWeatherUnits {
 }
 
 /** Resultado de forecast tipado para o serviço (§3.4). */
-export interface WeatherResult {
+export type WeatherResult = {
   current: CurrentWeather
   current_units: CurrentWeatherUnits
 }
 
 /** Resposta bruta do endpoint de forecast. */
-export interface ForecastResponse {
+export type ForecastResponse = {
   current?: Partial<CurrentWeather>
   current_units?: Partial<CurrentWeatherUnits>
 }
@@ -56,7 +56,7 @@ export interface ForecastResponse {
 /**
  * Dados combinados (geocoding + forecast) consumidos pela UI (§2.4 / §3.4).
  */
-export interface CombinedWeatherData {
+export type CombinedWeatherData = {
   name: string
   country_code: string
   timezone: string
