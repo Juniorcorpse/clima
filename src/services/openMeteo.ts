@@ -78,14 +78,18 @@ function hasCurrentUnits(
 }
 
 /**
- * Busca cidade por nome → retorna dados de geocoding ou null.
+ * Busca cidade por nome e distingue cidade inexistente de falha na consulta.
  * Validação: cityName não vazio após trim (§4.2).
  */
 export async function searchCity(
   cityName: string,
-): Promise<GeocodingResult | null> {
+): Promise<
+  | { status: 'found'; city: GeocodingResult }
+  | { status: 'not-found' }
+  | { status: 'error' }
+> {
   if (!isValidCityName(cityName)) {
-    return null
+    return { status: 'not-found' }
   }
 
   const name = cityName.trim()
@@ -98,14 +102,14 @@ export async function searchCity(
   try {
     const response = await fetch(url)
     if (!response.ok) {
-      return null
+      return { status: 'error' }
     }
 
     const data = (await response.json()) as GeocodingResponse
     const result = data.results?.[0]
 
     if (!result) {
-      return null
+      return { status: 'not-found' }
     }
 
     if (
@@ -115,36 +119,39 @@ export async function searchCity(
       typeof result.country_code !== 'string' ||
       !isValidTimezone(result.timezone)
     ) {
-      return null
+      return { status: 'error' }
     }
 
     return {
-      name: result.name,
-      latitude: result.latitude,
-      longitude: result.longitude,
-      country_code: result.country_code,
-      timezone: result.timezone,
+      status: 'found',
+      city: {
+        name: result.name,
+        latitude: result.latitude,
+        longitude: result.longitude,
+        country_code: result.country_code,
+        timezone: result.timezone,
+      },
     }
   } catch {
-    return null
+    return { status: 'error' }
   }
 }
 
 /**
- * Busca clima por coordenadas → retorna dados de forecast ou null.
+ * Busca clima por coordenadas e informa falhas na consulta.
  * Validação: latitude, longitude e timezone presentes (§4.2).
  */
 export async function getWeather(
   latitude: number,
   longitude: number,
   timezone: string,
-): Promise<WeatherResult | null> {
+): Promise<{ status: 'success'; weather: WeatherResult } | { status: 'error' }> {
   if (
     !isValidCoordinate(latitude) ||
     !isValidCoordinate(longitude) ||
     !isValidTimezone(timezone)
   ) {
-    return null
+    return { status: 'error' }
   }
 
   const url = new URL(FORECAST_URL)
@@ -156,13 +163,13 @@ export async function getWeather(
   try {
     const response = await fetch(url)
     if (!response.ok) {
-      return null
+      return { status: 'error' }
     }
 
     const data = (await response.json()) as ForecastResponse
 
     if (!hasRequiredCurrent(data.current) || !hasCurrentUnits(data.current_units)) {
-      return null
+      return { status: 'error' }
     }
 
     // Campos extras pedidos na query (§3.3) devem existir para a UI.
@@ -170,39 +177,54 @@ export async function getWeather(
       typeof data.current.weather_code !== 'number' ||
       typeof data.current.precipitation !== 'number'
     ) {
-      return null
+      return { status: 'error' }
     }
 
     return {
-      current: data.current,
-      current_units: data.current_units,
+      status: 'success',
+      weather: {
+        current: data.current,
+        current_units: data.current_units,
+      },
     }
   } catch {
-    return null
+    return { status: 'error' }
   }
 }
 
 /**
- * Orquestra geocoding → forecast e retorna dados combinados ou null (§3.4 / §4.1).
+ * Orquestra geocoding → forecast e retorna dados ou o motivo da falha (§3.4 / §4.1).
  */
 export async function searchWeather(
   cityName: string,
-): Promise<CombinedWeatherData | null> {
-  const city = await searchCity(cityName)
-  if (!city) {
-    return null
+): Promise<
+  | { status: 'success'; data: CombinedWeatherData }
+  | { status: 'not-found' }
+  | { status: 'error' }
+> {
+  const cityResult = await searchCity(cityName)
+  if (cityResult.status !== 'found') {
+    return cityResult
   }
 
-  const weather = await getWeather(city.latitude, city.longitude, city.timezone)
-  if (!weather) {
-    return null
+  const { city } = cityResult
+  const weatherResult = await getWeather(
+    city.latitude,
+    city.longitude,
+    city.timezone,
+  )
+  if (weatherResult.status !== 'success') {
+    return weatherResult
   }
 
   return {
-    name: city.name,
-    country_code: city.country_code,
-    timezone: city.timezone,
-    current: weather.current,
-    current_units: weather.current_units,
+    status: 'success',
+    data: {
+      name: city.name,
+      country_code: city.country_code,
+      timezone: city.timezone,
+      current: weatherResult.weather.current,
+      current_units: weatherResult.weather.current_units,
+    },
   }
 }

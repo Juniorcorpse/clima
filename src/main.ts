@@ -11,6 +11,7 @@ const searchForm = document.querySelector<HTMLFormElement>('#search-form')
 const cityInput = document.querySelector<HTMLInputElement>('#city-input')
 const searchButton = document.querySelector<HTMLButtonElement>('#search-button')
 const weatherCard = document.querySelector<HTMLElement>('.weather-card')
+const emptyStateMessage = document.querySelector<HTMLElement>('#empty-state p')
 const temperatureValue = document.querySelector<HTMLElement>('#temperature')
 const locationValue = document.querySelector<HTMLElement>('#location')
 const weatherDate = document.querySelector<HTMLElement>('#weather-date')
@@ -110,18 +111,33 @@ searchForm?.addEventListener('submit', async (event) => {
 
   const cityName = cityInput.value.trim()
   if (!cityName) {
+    if (emptyStateMessage) {
+      emptyStateMessage.textContent = 'Pesquise uma cidade para ver o clima'
+    }
     setWeatherState('empty')
     return
   }
 
   setWeatherState('loading')
 
-  const weather = await searchWeather(cityName)
-  if (!weather) {
+  const result = await searchWeather(cityName)
+  if (result.status === 'not-found') {
+    if (emptyStateMessage) {
+      emptyStateMessage.textContent =
+        'Não encontramos essa cidade. Confira o nome e tente novamente.'
+    }
+    setWeatherState('empty')
+    return
+  }
+  if (result.status === 'error') {
+    if (emptyStateMessage) {
+      emptyStateMessage.textContent =
+        'Não foi possível realizar a pesquisa agora. Verifique sua conexão e tente novamente.'
+    }
     setWeatherState('empty')
     return
   }
 
-  renderWeather(weather)
+  renderWeather(result.data)
   setWeatherState('result')
 })
