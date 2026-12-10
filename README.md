@@ -2,6 +2,46 @@
 
 **Versão:** 1.0
 
+## Começando
+
+### Pré-requisitos
+
+- [Git](https://git-scm.com/) para clonar o repositório.
+- [Node.js 22.12 ou superior](https://nodejs.org/) e npm. O npm é instalado junto com o Node.js.
+
+Não é necessário criar uma chave de API: o projeto utiliza os serviços públicos de geocodificação e previsão do tempo da Open-Meteo.
+
+### Clonar e instalar
+
+```bash
+git clone https://github.com/Juniorcorpse/clima.git
+cd clima
+npm ci
+```
+
+`npm ci` instala as dependências nas versões registradas em `package-lock.json`.
+
+### Executar em desenvolvimento
+
+```bash
+npm run dev
+```
+
+Abra no navegador o endereço local informado pelo Vite no terminal (por padrão, `http://localhost:5173`).
+
+### Verificar o build de produção
+
+```bash
+npm run build
+npm run preview
+```
+
+O comando `npm run build` verifica os tipos TypeScript e gera a versão de produção na pasta `dist/`. `npm run preview` serve localmente essa versão para conferência.
+
+### Publicação
+
+O deploy no GitHub Pages é feito pelo workflow em `.github/workflows/deploy.yml` quando há push para a branch `master` (também pode ser iniciado manualmente pela aba **Actions**). Para habilitar a publicação, configure **Settings → Pages → Build and deployment → GitHub Actions** no repositório.
+
 ## 1. Visão geral
 
 O **Clima** é uma aplicação web que permite ao usuário pesquisar uma cidade e visualizar as principais informações meteorológicas da região em tempo real. Os dados são obtidos via API pública [Open-Meteo](https://open-meteo.com/), sem necessidade de autenticação.
@@ -58,7 +98,7 @@ Exibição: `{graus}° ({cardinal})` — ex: `277° (O)`.
 | Camada | Tecnologia |
 |--------|------------|
 | Build tool | Vite 8.x |
-| Linguagem | TypeScript 6.x |
+| Linguagem | TypeScript 7.x |
 | UI | HTML + CSS vanilla (sem framework) |
 | API externa | Open-Meteo (Geocoding + Forecast) |
 
